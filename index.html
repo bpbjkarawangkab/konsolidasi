@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pendataan Penyedia Konsolidasi — UKPBJ Karawang</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F0EDE6;--surface:#FAFAF7;--surface2:#F4F1EA;--border:#D4CFC5;--text:#1A1916;--muted:#7A7670;--green:#1E5C3A;--green-light:#D6EDE0;--mono:'IBM Plex Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+body{font:14px/1.5 'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text)}
+header{background:var(--green);color:#fff;padding:0 24px;display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;position:sticky;top:0;z-index:10;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.brand{padding:14px 0}h1{font:600 20px var(--mono)}.brand p{font-size:11px;opacity:.7}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0}nav button{padding:4px 10px;border-radius:3px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;font:11px var(--mono);cursor:pointer}
+nav button[aria-pressed=true]{background:#fff;color:var(--green);font-weight:600}
+main{max-width:1400px;margin:0 auto;padding:24px 16px 80px}h2{font-size:16px;margin-bottom:8px}
+fieldset,.panel,#isi{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px 18px;margin-bottom:16px}
+legend{font-weight:600;color:var(--green);padding:0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+label{font-size:11px;font-weight:600;color:var(--muted)}
+input,select,textarea{display:block;width:100%;margin-top:4px;padding:9px 12px;border:1px solid var(--border);border-radius:5px;background:#fff;color:var(--text);font:13px 'IBM Plex Sans',sans-serif}
+#filter{display:inline-block;width:auto}
+main button{padding:9px 20px;border-radius:5px;border:1px solid var(--green);background:#fff;color:var(--green);font:600 13px 'IBM Plex Sans',sans-serif;cursor:pointer}
+main button[type=submit]{background:var(--green);color:#fff}button:disabled{opacity:.5}:focus-visible{outline:3px solid #7A4F00}
+.del{margin-top:12px}.row:only-child .del{display:none}#status,#msg{font-weight:600;margin-top:10px}
+.scroll{overflow:auto;max-height:70vh;margin-top:12px}table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{border-bottom:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--surface2);position:sticky;top:0}
+.ok{background:var(--green-light);color:var(--green);font-weight:600}
+fieldset p{margin-top:18px}#f>p{display:flex;flex-wrap:wrap;gap:10px}#dpaket{width:auto;max-width:100%;margin:8px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--green);border-radius:8px;padding:14px;text-align:center}
+.card b{display:block;font:600 28px var(--mono);color:var(--green)}.card span{font-size:11px;color:var(--muted)}
+.dua{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:16px;align-items:start}
+h3{font-size:13px;color:var(--green)}
+#multi{font-size:12px;padding:10px 10px 0;margin:0}
+label{position:relative;display:block}
+.saran{position:absolute;left:0;right:0;top:100%;z-index:5;max-height:260px;overflow-y:auto;background:#fff;border:1px solid var(--border);border-radius:5px;box-shadow:0 6px 18px rgba(0,0,0,.12);color:var(--text);font-size:13px;font-weight:400}
+.saran div{padding:9px 12px;cursor:pointer}.saran div:hover,.saran div.aktif{background:var(--green-light);color:var(--green)}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--green);outline-offset:0}
+</style></head><body>
+<header><div class="brand"><h1>DIBANGUNIN</h1><p>Pendataan Penyedia Paket Konsolidasi — UKPBJ Kab. Karawang</p></div><nav><button data-v="f">Isi data</button><button data-v="dash">Dashboard</button><button data-v="data">Data penyedia (login)</button></nav></header>
+<datalist id="lopd"></datalist><datalist id="lakun"></datalist>
+<main><form id="f">
+<fieldset><legend>Identitas pengisi</legend><div class="grid">
+<label>Perangkat daerah<input name="opd" placeholder="Ketik untuk mencari, mis. kerja" autocomplete="off" required></label>
+<label>Nama pengisi<input name="pic" required></label>
+</div></fieldset>
+<div id="rows"></div>
+<p><button type="button" id="add">Tambah penyedia</button> <button type="submit">Kirim data</button></p>
+<p id="status" role="status"></p>
+</form>
+<section id="dash" hidden><h2>Dashboard rekap penyedia konsolidasi</h2>
+<p><select id="dpaket" aria-label="Paket konsolidasi"></select></p><p id="sum" role="status"></p>
+<div class="cards" id="cards"></div>
+<div class="dua"><div>
+<div class="panel"><h3>Partisipasi SKPD per kategori</h3><div class="scroll"><table id="tkat"></table></div></div>
+<div class="panel"><h3>Status penyedia (penyedia unik)</h3><div class="scroll"><table id="tstat"></table></div><p id="multi"></p></div>
+</div><div class="panel"><h3 id="jbelum">SKPD belum mengisi</h3><div class="scroll"><table id="tbelum"></table></div></div></div>
+<div class="panel"><h3>Rincian per SKPD dan paket</h3><div class="scroll"><table id="tdash"></table></div></div></section>
+<section id="data" hidden><form id="login"><fieldset><legend>Masuk</legend><div class="grid">
+<label>Akun<input name="akun" placeholder="Ketik untuk mencari akun" autocomplete="off" required></label><label>Kata sandi<input name="sandi" type="password" required></label>
+</div><p><button type="submit">Masuk</button></p></fieldset></form>
+<div id="isi" hidden><p><select id="filter" aria-label="Saring paket"></select> <button type="button" id="keluar">Keluar</button></p><div class="scroll"><table id="tdata"></table></div></div>
+<p id="msg" role="status"></p></section></main>
+<template id="t"><fieldset class="row"><legend>Penyedia</legend><div class="grid">
+<label>Paket konsolidasi<select data-k="paket" required><option value="">Pilih paket</option><option>Jasa Tenaga Kebersihan</option><option>Jasa Tenaga Keamanan</option><option>Kertas HVS</option><option>Tinta Printer</option><option>Makan dan Minum</option></select></label>
+<label>Nama penyedia<input data-k="nama" required></label>
+<label>NPWP badan usaha (opsional)<input data-k="npwp"></label>
+<label>Alamat<input data-k="alamat"></label>
+<label>Kontak penyedia<input data-k="kontak"></label>
+<label>Tahun terakhir berkontrak<input data-k="tahun" type="number" min="2020" max="2027" required></label>
+<label>Nilai kontrak terakhir, Rp (opsional)<input data-k="nilai" type="number" min="0"></label>
+<label>Sudah punya akun E-Katalog Inaproc?<select data-k="inaproc" required><option value="">Pilih</option><option>Sudah</option><option>Belum</option></select></label>
+<label>Metode pengadaan<select data-k="metode"><option>E-purchasing</option><option>Pengadaan Langsung</option><option>Tender</option><option>Lainnya</option></select></label>
+<label>Catatan<textarea data-k="catatan" rows="1"></textarea></label>
+</div><button type="button" class="del">Batalkan baris ini</button></fieldset></template>
+<script>
+const URL_API = "https://script.google.com/macros/s/AKfycbyQ6d8If9HckwyWuv6jvF4mvp7z4xcusW1OveKb8A7CpkU08gHr68HAY_PIy7KKPqb2/exec";
+const $ = s => document.querySelector(s), rows = $("#rows"), status = $("#status");
+function tambah(){
+  const n = $("#t").content.cloneNode(true);
+  n.querySelector(".del").onclick = e => { if (rows.children.length > 1) e.target.closest(".row").remove(); };
+  rows.append(n);
+}
+$("#add").onclick = tambah; tambah();
+$("#f").onsubmit = async e => {
+  e.preventDefault();
+  if (!URL_API) { status.textContent = "Belum terkirim: URL Apps Script belum diisi."; return; }
+  const f = e.target, btn = f.querySelector("[type=submit]");
+  const data = { opd: f.opd.value, pic: f.pic.value, 
+    penyedia: [...rows.children].map(r => Object.fromEntries([...r.querySelectorAll("[data-k]")].map(i => [i.dataset.k, i.value]))) };
+  btn.disabled = true; status.textContent = "Mengirim…";
+  try {
+    const res = await (await fetch(URL_API, { method: "POST", body: JSON.stringify(data) })).json();
+    if (!res.ok) throw 0;
+    status.textContent = data.penyedia.length + " penyedia terkirim. Terima kasih.";
+    rows.innerHTML = ""; tambah();
+  } catch { status.textContent = "Gagal terkirim. Isian masih ada, periksa koneksi lalu kirim lagi."; }
+  btn.disabled = false;
+};
+
+const PAKET = [...$("#t").content.querySelector("[data-k=paket]").options].slice(1).map(o => o.text);
+const api = async body => (await fetch(URL_API, { method: "POST", body: JSON.stringify(body) })).json();
+function tabel(el, kepala, baris, kelas){
+  el.replaceChildren();
+  [kepala, ...baris].forEach((r, i) => { const tr = el.insertRow();
+    r.forEach(v => { const c = tr.appendChild(document.createElement(i ? "td" : "th")); c.textContent = v; if (i && kelas && String(v).startsWith("✓")) c.className = kelas; }); });
+}
+function opsi(el, list, awal){ el.replaceChildren(new Option(awal, ""), ...list.map(x => new Option(x))); }
+function isiDaftar(id, list){ $(id).replaceChildren(...list.map(x => new Option(x))); }
+// isian harus salah satu nama di daftar; huruf besar/kecil disamakan otomatis
+[[$("#f").opd, "#lopd"], [$("#login").akun, "#lakun"]].forEach(([el, id]) => el.addEventListener("input", () => {
+  const cocok = [...$(id).options].find(o => o.value.toLowerCase() === el.value.trim().toLowerCase());
+  if (cocok) el.value = cocok.value;
+  el.setCustomValidity(cocok || !el.value ? "" : "Pilih nama dari daftar.");
+}));
+// daftar saran buatan sendiri (daftar bawaan browser tidak bisa diberi gaya)
+[[$("#f").opd, "#lopd"], [$("#login").akun, "#lakun"]].forEach(([el, id]) => {
+  const box = document.createElement("div"); box.className = "saran"; box.hidden = true; el.after(box);
+  let i = -1;
+  const pilih = v => { el.value = v; el.setCustomValidity(""); box.hidden = true; };
+  const buka = () => {
+    const q = el.value.trim().toLowerCase(), semua = [...$(id).options].map(o => o.value);
+    const hasil = semua.includes(el.value) ? semua : semua.filter(v => v.toLowerCase().includes(q));
+    box.replaceChildren(...(hasil.length ? hasil : ["Tidak ditemukan"]).map(v => {
+      const d = document.createElement("div"); d.textContent = v;
+      d.onmousedown = e => e.preventDefault();
+      d.onclick = e => { e.preventDefault(); if (hasil.length) pilih(v); };
+      return d; }));
+    i = -1; box.hidden = false;
+  };
+  el.addEventListener("focus", buka); el.addEventListener("click", buka); el.addEventListener("input", buka);
+  el.addEventListener("blur", () => box.hidden = true);
+  el.addEventListener("keydown", e => {
+    if (e.key === "Escape") box.hidden = true;
+    if (box.hidden) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault(); const n = box.children.length;
+      i = (i + (e.key === "ArrowDown" ? 1 : i < 0 ? 0 : -1) + n) % n;
+      [...box.children].forEach((c, j) => c.classList.toggle("aktif", j === i));
+      box.children[i].scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter" && i >= 0) { e.preventDefault(); box.children[i].click(); }
+  });
+});
+async function muat(){
+  if (!URL_API) { $("#sum").textContent = "URL Apps Script belum diisi."; return; }
+  try {
+    const d = await api({ action: "summary" });
+    if (!d.ok) throw 0;
+    isiDaftar("#lopd", d.opd); isiDaftar("#lakun", ["ADMIN", ...d.opd]);
+    ringkas = d; gambar();
+  } catch { $("#sum").textContent = "Gagal memuat. Muat ulang halaman."; }
+}
+let ringkas, data = [];
+const KAT = [["OPD", () => true], ["Bagian Setda", o => o.startsWith("Bagian")], ["Kecamatan", o => o.startsWith("Kecamatan")], ["Kelurahan", o => o.startsWith("Kelurahan")], ["Puskesmas", o => o.includes("Puskesmas")]];
+const kat = o => (KAT.slice(1).find(k => k[1](o)) || KAT[0])[0];
+const persen = (a, b) => b ? Math.round(a / b * 100) + "%" : "0%";
+function gambar(){
+  if (!ringkas) return;
+  const d = ringkas, p = $("#dpaket").value;
+  const sudah = o => { const x = d.isi[o] || {}; return p ? !!x[p] : PAKET.some(k => x[k]); };
+  const s = d.stat[p] || { baris: 0, unik: 0, sudah: 0, belum: 0, kosong: 0, multi: 0 };
+  const belum = d.opd.filter(o => !sudah(o)), isi = d.opd.length - belum.length;
+  $("#cards").replaceChildren(...[["Total SKPD", d.opd.length], ["Sudah mengisi", isi], ["Belum mengisi", belum.length], ["Total baris rekanan", s.baris], ["Penyedia unik", s.unik]].map(([l, n]) => {
+    const c = document.createElement("div"), b = document.createElement("b"), t = document.createElement("span");
+    c.className = "card"; b.textContent = n; t.textContent = l; c.append(b, t); return c; }));
+  const baris = KAT.map(([nama]) => { const g = d.opd.filter(o => kat(o) === nama), n = g.filter(sudah).length; return [nama, g.length, n, g.length - n, persen(n, g.length)]; });
+  tabel($("#tkat"), ["Kategori","Jumlah SKPD","Sudah","Belum","% sudah"], [...baris, ["TOTAL", d.opd.length, isi, belum.length, persen(isi, d.opd.length)]]);
+  tabel($("#tstat"), ["Tahap","Sudah","Belum","Belum diisi","% sudah"], [["Punya akun E-Katalog Inaproc", s.sudah, s.belum, s.kosong, persen(s.sudah, s.unik)]]);
+  $("#multi").textContent = "Penyedia dipakai lebih dari 1 SKPD: " + s.multi;
+  $("#jbelum").textContent = "SKPD belum mengisi: " + belum.length + " dari " + d.opd.length;
+  tabel($("#tbelum"), ["No","Nama SKPD","Kategori"], belum.map((o, i) => [i + 1, o, kat(o)]));
+  tabel($("#tdash"), ["SKPD", ...PAKET], d.opd.map(o => [o, ...PAKET.map(k => { const n = (d.isi[o] || {})[k]; return n ? "✓ " + n : "Belum"; })]), "ok");
+  $("#sum").textContent = "";
+}
+$("#dpaket").replaceChildren(new Option("Semua paket", ""), ...PAKET.map(x => new Option(x)));
+$("#dpaket").onchange = gambar;
+const tampil = () => tabel($("#tdata"), ["Waktu","OPD","Pengisi","Paket","Penyedia","NPWP","Alamat","Kontak","Tahun","Nilai","Metode","Catatan","Akun Inaproc"],
+  data.filter(r => !$("#filter").value || r[3] === $("#filter").value));
+opsi($("#filter"), PAKET, "Semua paket"); $("#filter").onchange = tampil;
+$("#login").onsubmit = async e => {
+  e.preventDefault(); const f = e.target; $("#msg").textContent = "Memeriksa…";
+  try {
+    const d = await api({ action: "list", akun: f.akun.value, sandi: f.sandi.value });
+    if (!d.ok) { $("#msg").textContent = "Akun atau kata sandi salah."; return; }
+    data = d.rows; tampil(); f.reset(); f.hidden = true; $("#isi").hidden = false; $("#msg").textContent = data.length + " data.";
+  } catch { $("#msg").textContent = "Gagal terhubung. Coba lagi."; }
+};
+$("#keluar").onclick = () => { data = []; $("#tdata").replaceChildren(); $("#isi").hidden = true; $("#login").hidden = false; $("#msg").textContent = ""; };
+function buka(v){ ["f","dash","data"].forEach(id => $("#"+id).hidden = id !== v);
+  document.querySelectorAll("[data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
+  if (v === "dash") muat(); }
+document.querySelectorAll("[data-v]").forEach(b => b.onclick = () => buka(b.dataset.v));
+buka("f"); muat();
+</script></body></html>
